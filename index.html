@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>보수 & 뺄셈 챌린지</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* 게임 모드 선택 */
+        .mode-select {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .mode-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        .mode-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .mode-buttons {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .mode-btn.complement {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .mode-btn.subtraction {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        /* 난이도 선택 화면 */
+        .level-select {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .level-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 30px;
+        }
+
+        .level-buttons {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .level-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .level-btn.easy {
+            background: linear-gradient(135deg, #51cf66, #37b24d);
+            color: white;
+        }
+
+        .level-btn.medium {
+            background: linear-gradient(135deg, #ffd43b, #fab005);
+            color: white;
+        }
+
+        .level-btn.hard {
+            background: linear-gradient(135deg, #ff6b6b, #fa5252);
+            color: white;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .level-description {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .back-btn {
+            padding: 12px 24px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #495057;
+        }
+
+        .back-btn:hover {
+            background: white;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        /* 타이머 바 */
+        .timer-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timer-bar {
+            height: 30px;
+            background: #f1f3f5;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #51cf66, #ffd43b, #ff6b6b);
+            border-radius: 15px;
+            transition: width 0.1s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 16px;
+        }
+
+        /* 콤보 표시 */
+        .combo-display {
+            background: linear-gradient(135deg, #ff6b6b, #fa5252);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            animation: comboShake 0.5s ease;
+            display: none;
+        }
+
+        .combo-display.active {
+            display: block;
+        }
+
+        @keyframes comboShake {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            75% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .game-area {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #343a40;
+        }
+
+        .main-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #667eea;
+            background: white;
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            padding: 30px;
+            font-size: 32px;
+            font-weight: 700;
+            border: 3px solid #e9ecef;
+            border-radius: 16px;
+            background: white;
+            color: #343a40;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            border-color: #51cf66;
+            color: white;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ff6b6b 0%, #fa5252 100%);
+            border-color: #ff6b6b;
+            color: white;
+            animation: wrongShake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .feedback.success {
+            color: #51cf66;
+        }
+
+        .feedback.error {
+            color: #ff6b6b;
+        }
+
+        .points-earned {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            animation: pointsBounce 0.5s ease;
+        }
+
+        @keyframes pointsBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            color: white;
+        }
+
+        .btn-restart {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+
+        .final-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .animal-display {
+            font-size: 120px;
+            margin: 20px 0;
+            animation: animalAppear 0.8s ease-in-out;
+        }
+
+        @keyframes animalAppear {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 20px; }
+            h1 { font-size: 20px; }
+            .option-btn { padding: 20px; font-size: 28px; }
+            .animal-display { font-size: 100px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 게임 모드 선택 화면 -->
+        <div id="mode-select-screen" class="mode-select">
+            <div class="mode-title">🎯 게임 모드 선택</div>
+            <div class="mode-subtitle">보수와 뺄셈 중 선택하세요!</div>
+            <div class="mode-buttons">
+                <button class="mode-btn complement" onclick="selectMode('complement')">
+                    <div>➕ 보수 찾기</div>
+                    <div class="level-description">더해서 10 또는 20이 되는 수 찾기</div>
+                </button>
+                <button class="mode-btn subtraction" onclick="selectMode('subtraction')">
+                    <div>➖ 뺄셈 연습</div>
+                    <div class="level-description">10 또는 20에서 빼기 연습</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 난이도 선택 화면 -->
+        <div id="level-select-screen" class="level-select" style="display:none;">
+            <div class="level-title" id="level-title">🎯 난이도 선택</div>
+            <div class="level-buttons">
+                <button class="level-btn easy" onclick="startGame('easy')">
+                    <div id="easy-title">🌱 쉬움</div>
+                    <div class="level-description" id="easy-desc">10까지의 보수</div>
+                </button>
+                <button class="level-btn medium" onclick="startGame('medium')">
+                    <div id="medium-title">⭐ 보통</div>
+                    <div class="level-description" id="medium-desc">20까지의 보수</div>
+                </button>
+                <button class="level-btn hard" onclick="startGame('hard')">
+                    <div id="hard-title">🔥 어려움</div>
+                    <div class="level-description" id="hard-desc">10~20 혼합</div>
+                </button>
+            </div>
+            <button class="back-btn" onclick="showModeSelect()">← 뒤로가기</button>
+        </div>
+
+        <!-- 게임 화면 -->
+        <div id="game-screen" style="display:none;">
+            <div class="header">
+                <h1 id="game-title">🎯 보수 챌린지</h1>
+                <div class="score-badge">
+                    <span id="current">1</span>/20 | <span id="score">0</span>점
+                </div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer-bar">
+                    <div class="timer-fill" id="timer-fill">15초</div>
+                </div>
+            </div>
+
+            <div class="combo-display" id="combo-display">
+                🔥 <span id="combo-count">0</span>연속 콤보! +<span id="combo-bonus">0</span>점
+            </div>
+
+            <div class="game-area">
+                <div class="question-row">
+                    <div class="question-text" id="question-text">보수는?</div>
+                    <div class="main-number" id="main-number">?</div>
+                </div>
+
+                <div class="options-grid" id="options"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-next" id="next-btn" onclick="nextQuestion()" disabled>다음 문제 →</button>
+                <button class="btn btn-restart" onclick="showLevelSelect()">🏠</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameMode = 'complement'; // 'complement' 또는 'subtraction'
+        let currentLevel = 'easy';
+        let currentQuestion = 0;
+        let score = 0;
+        let currentNumber = 0;
+        let correctAnswer = 0;
+        let gameQuestions = [];
+        let targetNumber = 10;
+        let combo = 0;
+        let maxCombo = 0;
+        let totalCorrect = 0;
+        
+        let timeLeft = 15;
+        let timerInterval = null;
+        let questionStartTime = 0;
+        
+        const TOTAL_QUESTIONS = 20;
+        const MAX_TIME = 15;
+        const MAX_POINTS = 1000;
+        const MIN_POINTS = 100;
+
+        const animalLevels = [
+            { minScore: 0, maxScore: 1000, emoji: '🥚', name: '알', message: '시작이 좋아요! 더 연습해봐요!' },
+            { minScore: 1001, maxScore: 2000, emoji: '🐛', name: '애벌레', message: '조금씩 성장하고 있어요!' },
+            { minScore: 2001, maxScore: 3000, emoji: '🐣', name: '병아리', message: '좋은 실력이에요!' },
+            { minScore: 3001, maxScore: 4000, emoji: '🐥', name: '노란 병아리', message: '점점 더 빨라지고 있어요!' },
+            { minScore: 4001, maxScore: 5000, emoji: '🐤', name: '아기 병아리', message: '실력이 늘고 있어요!' },
+            { minScore: 5001, maxScore: 6000, emoji: '🐦', name: '참새', message: '대단한 집중력이에요!' },
+            { minScore: 6001, maxScore: 7000, emoji: '🕊️', name: '비둘기', message: '안정적인 실력!' },
+            { minScore: 7001, maxScore: 8000, emoji: '🦜', name: '앵무새', message: '화려한 실력이에요!' },
+            { minScore: 8001, maxScore: 9000, emoji: '🦅', name: '독수리', message: '엄청난 속도와 정확성!' },
+            { minScore: 9001, maxScore: 10000, emoji: '🦉', name: '올빼미', message: '지혜로운 실력자!' },
+            { minScore: 10001, maxScore: 11000, emoji: '🦆', name: '오리', message: '물 만난 듯한 실력!' },
+            { minScore: 11001, maxScore: 12000, emoji: '🦢', name: '백조', message: '우아한 마스터!' },
+            { minScore: 12001, maxScore: 13000, emoji: '🦋', name: '나비', message: '아름다운 변신!' },
+            { minScore: 13001, maxScore: 14000, emoji: '🐝', name: '꿀벌', message: '부지런한 노력가!' },
+            { minScore: 14001, maxScore: 15000, emoji: '🦁', name: '사자', message: '정글의 왕!' },
+            { minScore: 15001, maxScore: 16000, emoji: '🐯', name: '호랑이', message: '무서운 실력자!' },
+            { minScore: 16001, maxScore: 17000, emoji: '🐉', name: '드래곤', message: '전설적인 실력!' },
+            { minScore: 17001, maxScore: 18000, emoji: '🦄', name: '유니콘', message: '신비로운 마스터!' },
+            { minScore: 18001, maxScore: 19000, emoji: '🌟', name: '별', message: '빛나는 천재!' },
+            { minScore: 19001, maxScore: 20000, emoji: '👑', name: '왕관', message: '완벽한 마스터! 최고예요!' }
+        ];
+
+        function showModeSelect() {
+            document.getElementById('mode-select-screen').style.display = 'block';
+            document.getElementById('level-select-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'none';
+            stopTimer();
+        }
+
+        function selectMode(mode) {
+            gameMode = mode;
+            document.getElementById('mode-select-screen').style.display = 'none';
+            document.getElementById('level-select-screen').style.display = 'block';
+            
+            // 난이도 설명 업데이트
+            if (mode === 'complement') {
+                document.getElementById('level-title').textContent = '🎯 보수 찾기 난이도';
+                document.getElementById('easy-desc').textContent = '10까지의 보수 (예: 3+7=10)';
+                document.getElementById('medium-desc').textContent = '20까지의 보수 (예: 13+7=20)';
+                document.getElementById('hard-desc').textContent = '10~20 혼합 (빠른 판단력!)';
+            } else {
+                document.getElementById('level-title').textContent = '🎯 뺄셈 연습 난이도';
+                document.getElementById('easy-desc').textContent = '10에서 빼기 (예: 10-3=?)';
+                document.getElementById('medium-desc').textContent = '20에서 빼기 (예: 20-13=?)';
+                document.getElementById('hard-desc').textContent = '10~20 혼합 빼기';
+            }
+        }
+
+        function startGame(level) {
+            currentLevel = level;
+            currentQuestion = 0;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            totalCorrect = 0;
+            
+            if (level === 'easy') {
+                targetNumber = 10;
+            } else if (level === 'medium') {
+                targetNumber = 20;
+            } else {
+                targetNumber = 'mixed';
+            }
+            
+            document.getElementById('level-select-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            
+            // 게임 제목 업데이트
+            if (gameMode === 'complement') {
+                document.getElementById('game-title').textContent = '➕ 보수 챌린지';
+            } else {
+                document.getElementById('game-title').textContent = '➖ 뺄셈 챌린지';
+            }
+            
+            gameQuestions = generateQuestions();
+            updateScore();
+            showQuestion();
+        }
+
+        function generateQuestions() {
+            const questions = [];
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                if (targetNumber === 'mixed') {
+                    const target = Math.random() < 0.5 ? 10 : 20;
+                    const num = Math.floor(Math.random() * (target - 1)) + 1;
+                    questions.push({ num, target });
+                } else {
+                    const num = Math.floor(Math.random() * (targetNumber - 1)) + 1;
+                    questions.push({ num, target: targetNumber });
+                }
+            }
+            return questions;
+        }
+
+        function startTimer() {
+            timeLeft = MAX_TIME;
+            questionStartTime = Date.now();
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    stopTimer();
+                    handleTimeout();
+                }
+                updateTimerDisplay();
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const fill = document.getElementById('timer-fill');
+            const percentage = (timeLeft / MAX_TIME) * 100;
+            fill.style.width = percentage + '%';
+            fill.textContent = Math.ceil(timeLeft) + '초';
+        }
+
+        function handleTimeout() {
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback error';
+            feedback.innerHTML = '⏰ 시간 초과!<br>정답: ' + correctAnswer;
+            
+            combo = 0;
+            updateComboDisplay();
+            
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(btn => {
+                btn.onclick = null;
+                if (parseInt(btn.textContent) === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+            
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function calculatePoints() {
+            const timeRatio = timeLeft / MAX_TIME;
+            const points = Math.floor(MIN_POINTS + (MAX_POINTS - MIN_POINTS) * timeRatio);
+            return points;
+        }
+
+        function updateComboDisplay() {
+            const comboDisplay = document.getElementById('combo-display');
+            const comboCount = document.getElementById('combo-count');
+            const comboBonus = document.getElementById('combo-bonus');
+            
+            if (combo >= 3) {
+                const bonus = (combo - 2) * 50;
+                comboDisplay.classList.add('active');
+                comboCount.textContent = combo;
+                comboBonus.textContent = bonus;
+            } else {
+                comboDisplay.classList.remove('active');
+            }
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= TOTAL_QUESTIONS) {
+                endGame();
+                return;
+            }
+            
+            const q = gameQuestions[currentQuestion];
+            currentNumber = q.num;
+            const currentTarget = q.target;
+            correctAnswer = currentTarget - currentNumber;
+            
+            // 문제 텍스트 설정
+            if (gameMode === 'complement') {
+                document.getElementById('question-text').textContent = 
+                    `${currentNumber} + ? = ${currentTarget}`;
+            } else {
+                document.getElementById('question-text').textContent = 
+                    `${currentTarget} - ${currentNumber} = ?`;
+            }
+            
+            document.getElementById('main-number').textContent = currentNumber;
+            
+            const options = generateOptions(correctAnswer, currentTarget);
+            displayOptions(options);
+            
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('next-btn').disabled = true;
+            
+            updateScore();
+            startTimer();
+        }
+
+        function generateOptions(correctAnswer, target) {
+            const options = [correctAnswer];
+            while (options.length < 4) {
+                const wrong = Math.floor(Math.random() * target);
+                if (!options.includes(wrong) && wrong !== 0) {
+                    options.push(wrong);
+                }
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function displayOptions(options) {
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(option, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selected, button) {
+            stopTimer();
+            
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(btn => btn.onclick = null);
+            
+            const feedback = document.getElementById('feedback');
+            
+            if (selected === correctAnswer) {
+                const points = calculatePoints();
+                combo++;
+                totalCorrect++;
+                if (combo > maxCombo) maxCombo = combo;
+                
+                const comboBonus = combo >= 3 ? (combo - 2) * 50 : 0;
+                const totalPoints = points + comboBonus;
+                score += totalPoints;
+                
+                button.classList.add('correct');
+                feedback.className = 'feedback success';
+                feedback.innerHTML = `
+                    🎉 정답!<br>
+                    <span class="points-earned">+${totalPoints}점</span>
+                    ${comboBonus > 0 ? '<br>🔥 콤보 보너스 +' + comboBonus + '점!' : ''}
+                `;
+                
+                updateComboDisplay();
+            } else {
+                combo = 0;
+                updateComboDisplay();
+                
+                button.classList.add('wrong');
+                allButtons.forEach(btn => {
+                    if (parseInt(btn.textContent) === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+                feedback.className = 'feedback error';
+                feedback.innerHTML = `❌ 틀렸어요!<br>정답: ${correctAnswer}`;
+            }
+            
+            updateScore();
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('current').textContent = currentQuestion + 1;
+        }
+
+        function getAnimalByScore(score) {
+            for (let i = animalLevels.length - 1; i >= 0; i--) {
+                if (score >= animalLevels[i].minScore) {
+                    return animalLevels[i];
+                }
+            }
+            return animalLevels[0];
+        }
+
+        function endGame() {
+            stopTimer();
+            const gameArea = document.querySelector('.game-area');
+            const animal = getAnimalByScore(score);
+            
+            const avgPoints = Math.floor(score / totalCorrect);
+            const accuracy = Math.floor((totalCorrect / TOTAL_QUESTIONS) * 100);
+            
+            let levelName = '';
+            if (currentLevel === 'easy') levelName = '🌱 쉬움';
+            else if (currentLevel === 'medium') levelName = '⭐ 보통';
+            else levelName = '🔥 어려움';
+            
+            let modeName = gameMode === 'complement' ? '➕ 보수 찾기' : '➖ 뺄셈 연습';
+            
+            gameArea.innerHTML = `
+                <div class="final-result">
+                    <div class="animal-display">${animal.emoji}</div>
+                    <div style="font-size: 24px; font-weight: 700; margin: 12px 0;">
+                        당신은 "${animal.name}"!
+                    </div>
+                    <div style="font-size: 48px; font-weight: 700; margin: 16px 0;">
+                        ${score}점
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div>게임 모드</div>
+                            <div style="font-weight:700">${modeName}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div>난이도</div>
+                            <div style="font-weight:700">${levelName}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div>정답률</div>
+                            <div style="font-weight:700">${accuracy}%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div>최대 콤보</div>
+                            <div style="font-weight:700">🔥 ${maxCombo}연속</div>
+                        </div>
+                    </div>
+                    <div style="font-size: 15px; margin-top: 16px; opacity: 0.95;">
+                        ${animal.message}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('next-btn').style.display = 'none';
+        }
+
+        // 초기화
+        showModeSelect();
+    </script>
+</body>
+</html>
